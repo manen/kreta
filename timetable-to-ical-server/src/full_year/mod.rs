@@ -6,6 +6,7 @@ use tokio::sync::Mutex;
 
 use crate::{clients::Clients, full_year::cache::Caches, timetables::range_3w_3w};
 
+pub mod assemble;
 pub mod cache;
 
 pub async fn full_year_assemble_ical(
@@ -30,7 +31,7 @@ pub async fn full_year_assemble_ical(
 	let fresh_update_if_older = chrono::Duration::minutes(10);
 	let stale_update_if_older = chrono::Duration::days(1);
 
-	let calendar = cache::assemble_full_year_from_db(
+	let calendar = assemble::assemble_full_year_from_db(
 		&mut cache_db,
 		fresh_from,
 		fresh_to,

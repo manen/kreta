@@ -6,6 +6,7 @@ use tokio::sync::Mutex;
 
 use crate::{clients::Clients, full_year::cache::Caches, timetables::range_3w_3w};
 
+pub mod assemble;
 pub mod cache;
 
 pub async fn full_year_assemble_ical(
@@ -14,11 +15,11 @@ pub async fn full_year_assemble_ical(
 	caches: web::Data<Mutex<Caches>>,
 	opts: &Options,
 ) -> anyhow::Result<String> {
-	let client = {
-		let mut clients = clients.lock().await;
-		clients.client(credentials).await?
-	};
-	let client = client.lock().await;
+	// for full_year we don't actually resolve the client unless the cache is outdated
+	// so opening clients and pulling out the client we need happens deeper in the full year stack
+	// (in [assemble.rs])
+
+	let client_ref = (credentials, clients.as_ref());
 
 	println!("serving full year for {}", credentials.username());
 	let mut cache_db = {
@@ -30,12 +31,11 @@ pub async fn full_year_assemble_ical(
 	let fresh_update_if_older = chrono::Duration::minutes(10);
 	let stale_update_if_older = chrono::Duration::days(1);
 
-	let calendar = cache::assemble_full_year_from_db(
+	let calendar = assemble::assemble_full_year_from_db(
 		&mut cache_db,
 		fresh_from,
 		fresh_to,
-		credentials,
-		&client,
+		client_ref,
 		opts,
 		fresh_update_if_older,
 		stale_update_if_older,

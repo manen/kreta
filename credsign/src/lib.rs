@@ -1,8 +1,8 @@
 use std::path::Path;
 
 use age::{
+	pq::{Identity, Recipient},
 	secrecy::ExposeSecret,
-	x25519::{Identity, Recipient},
 };
 use anyhow::{Context, anyhow};
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};

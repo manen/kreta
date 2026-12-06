@@ -33,6 +33,10 @@ impl Client {
 	pub async fn full_login(credentials: &Credentials) -> anyhow::Result<Self> {
 		println!("performing full login for {}", credentials.username());
 		async fn internal(credentials: &Credentials) -> anyhow::Result<Client> {
+			// return Err(anyhow::anyhow!(
+			// 	"i'm only thowing this error to see what happens when something goes wrong"
+			// ));
+
 			let login_flow = LoginFlow::new()?;
 
 			let data = login_flow.begin().await?;

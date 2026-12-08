@@ -30,3 +30,12 @@ async fn styles() -> impl Responder {
 		.content_type("text/css")
 		.body(STYLES_STATIC)
 }
+
+const ROBOTS_STATIC: &'static str = include_str!("../static/robots.txt");
+
+#[get("/robots.txt")]
+async fn robots() -> impl Responder {
+	HttpResponse::Ok()
+		.content_type("text/plain")
+		.body(ROBOTS_STATIC)
+}

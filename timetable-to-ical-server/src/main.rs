@@ -34,6 +34,7 @@ async fn main() -> anyhow::Result<()> {
 			.app_data(signer.clone())
 			.service(landing::index)
 			.service(landing::styles)
+			.service(landing::robots)
 			.service(timetables::login_k8::combine_k8)
 			.service(timetables::login_k8::full_year_k8)
 			.service(timetables::login_k8::absences_k8)

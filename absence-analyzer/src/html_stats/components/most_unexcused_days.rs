@@ -17,6 +17,7 @@ pub fn most_unexcused_days_html(iter: impl Iterator<Item = AbsenceRaw>) -> Strin
 	let p = format!(
 		"
 	<div>
+		<p>Napjaid a legtöbb igazolatlan órával:</p>
 		<p>{days}</p>
 	</div>"
 	);

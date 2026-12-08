@@ -1,6 +1,6 @@
 use std::{collections::HashMap, fmt::Display};
 
-use crate::AbsenceRaw;
+use crate::{AbsenceRaw, retreive::last_september_first};
 use anyhow::Context;
 use chrono::{Datelike, Duration, Local};
 
@@ -35,13 +35,16 @@ impl WeekNum {
 
 		Self(diff_weeks)
 	}
-	// 	pub fn get_monday_expl(self, sept_1: DateTime<Local>) -> chrono::DateTime<Local> {
-	// 		let sept_1_monday = sept_1 - Duration::days(sept_1.weekday().num_days_from_monday() as _);
-	// 		let date_monday = sept_1_monday + Duration::weeks(self.0 as _);
-	//
-	// 		date_monday
-	// 	}
 
+	pub fn date(self) -> chrono::NaiveDate {
+		let sept_1 = last_september_first();
+		let date = sept_1 + chrono::Duration::weeks(self.0 as _);
+		date
+	}
+
+	pub fn from_raw(weeknum: u32) -> Self {
+		Self(weeknum)
+	}
 	pub fn take(self) -> u32 {
 		self.0
 	}

@@ -42,6 +42,9 @@ impl WeekNum {
 	// 		date_monday
 	// 	}
 
+	pub fn from_raw(weeknum: u32) -> Self {
+		Self(weeknum)
+	}
 	pub fn take(self) -> u32 {
 		self.0
 	}

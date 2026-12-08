@@ -1,5 +1,5 @@
 use crate::AbsenceRaw;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
 	by_week::{AbsencesByWeekAndExcuse, WeekNum, split_by_week_and_excuse},
@@ -47,16 +47,35 @@ pub fn line_by_week(
 	//
 	// if done, turn the weeknum and hours into coordinates and create the polyline svg element
 	let data_points = all_excuse_types.iter().cloned().map(|excuse_type| {
-		let points = by_weeks_sorted
-			.iter()
-			.map(|(weeknum, absences)| {
-				let hours = absences
-					.absences
-					.get(&excuse_type)
-					.map(|a| a.hours)
-					.unwrap_or_default();
-				(*weeknum, hours)
-			})
+		let empty_until_this_week = 0..highest_weeknum;
+		let empty_until_this_week = empty_until_this_week
+			.map(WeekNum::from_raw)
+			.map(|a| (a, 0.0));
+
+		// create a new buffer initialized to all weeks with 0 hours
+		let mut hours_by_week_buf = HashMap::<WeekNum, f32>::from_iter(empty_until_this_week);
+
+		let hours_by_week = by_weeks_sorted.iter().map(|(weeknum, absences)| {
+			let hours = absences
+				.absences
+				.get(&excuse_type)
+				.map(|a| a.hours)
+				.unwrap_or_default();
+			(**weeknum, hours)
+		});
+		// overwrite all the weeks we have data for
+		for (weeknum, hours) in hours_by_week {
+			hours_by_week_buf.insert(weeknum, hours);
+		}
+
+		// make a vec out of the hashmap buf and sort it
+		let mut hours_by_week_buf = hours_by_week_buf.into_iter().collect::<Vec<_>>();
+		hours_by_week_buf.sort_by_key(|(weeknum, _)| weeknum.take());
+
+		// create the final iterator, 0 hours for where there's no data and sorted
+		let points = hours_by_week_buf.into_iter();
+
+		let points = points
 			.map(|(weeknum, hours)| {
 				format!("{},{}", weeknum_to_x(weeknum.take()), hours_to_y(hours))
 			})

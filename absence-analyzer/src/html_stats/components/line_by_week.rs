@@ -94,7 +94,7 @@ pub fn line_by_week(
 	});
 	let data_points = data_points.collect::<String>();
 
-	let undescriptive_gray = "rgb(107,107,107)";
+	let undescriptive_gray = "rgb(111, 111, 111)";
 	let undescriptive_gray_darker = "rgb(67,67,67)";
 	let weeknum_guidelines = (0..highest_weeknum).map(|weeknum| {
 		let x = weeknum_to_x(weeknum);
@@ -109,7 +109,8 @@ pub fn line_by_week(
 			"<polyline fill=\"{fill}\" stroke=\"{color}\" stroke-width=\"{width}\" points=\"{points}\" />"
 		)
 	});
-	let hour_guideline_frequency = 5;
+	let hour_guideline_frequency = 1;
+	let hour_guideline_heavier_frequency = 5;
 	let hour_guidelines = (0..(highest_hours_in_a_week as i32 / hour_guideline_frequency)
 		+ hour_guideline_frequency)
 		.map(|hour| {
@@ -117,8 +118,16 @@ pub fn line_by_week(
 			let y = hours_to_y(hour as f32);
 
 			let fill = "none";
-			let color = undescriptive_gray;
-			let width = if hour % 10 == 0 { 0.06 } else { 0.015 };
+			let color = if hour % hour_guideline_heavier_frequency == 0 {
+				undescriptive_gray
+			} else {
+				undescriptive_gray_darker
+			};
+			let width = if hour % hour_guideline_heavier_frequency == 0 {
+				0.06
+			} else {
+				0.015
+			};
 			let points = format!("0,{y} {view_width},{y}");
 
 			format!(

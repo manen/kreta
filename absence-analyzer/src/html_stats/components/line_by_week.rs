@@ -138,11 +138,34 @@ pub fn line_by_week(
 		.chain(hour_guidelines)
 		.collect::<String>();
 
+	let date_marker_frequency_weeks = 4;
+	let date_markers =
+		(0..(highest_weeknum / 4 + 1)).map(|weeknum| weeknum * date_marker_frequency_weeks);
+	let date_markers = date_markers
+		.map(|weeknum| {
+			let formatted = WeekNum::from_raw(weeknum)
+				.date()
+				.format("%b %-d")
+				.to_string();
+
+			let x = weeknum_to_x(weeknum);
+			let y = 0.0;
+			let font_size = 4.0;
+			let color = undescriptive_gray;
+			
+			let svg_text = format!(
+				"<text x=\"{x}\" y=\"{y}\" font-size=\"{font_size}\" fill=\"{color}\" transform=\"rotate(90 {x} {y})\">{formatted}</text>"
+			);
+			svg_text
+		})
+		.collect::<String>();
+
 	let svg = format!(
 		"
 		<div style=\"display: flex; align-items: center; flex-direction: column; margin: 1rem;\">
 			<svg viewBox=\"{view_box}\" style=\"width: 80rem; max-width: 100%; max-height: 100%;\">
 				{guidelines}
+				{date_markers}
 				{data_points}
 			</svg>
 		</div>

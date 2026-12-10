@@ -1,5 +1,8 @@
 use crate::{AbsenceDetails, AbsenceRaw, ExcuseType};
-use std::{borrow::Cow, collections::{HashMap, HashSet}};
+use std::{
+	borrow::Cow,
+	collections::{HashMap, HashSet},
+};
 
 use crate::{
 	by_week::{AbsencesByWeekAndExcuse, WeekNum, split_by_week_and_excuse},
@@ -7,20 +10,33 @@ use crate::{
 };
 
 /// none as excuse type means that's the all excuse
-pub type AbsencesByWeekAndExcuseAndAll = HashMap<WeekNum, HashMap<Option<ExcuseType>, AbsenceDetails>>;
-pub fn absences_by_week_and_excuse_and_all(data: AbsencesByWeekAndExcuse) -> AbsencesByWeekAndExcuseAndAll {
-	data.into_iter().map(|(weeknum, absences)| {
-		let (mut total_occurrances, mut total_hours) = (0, 0.0);
+pub type AbsencesByWeekAndExcuseAndAll =
+	HashMap<WeekNum, HashMap<Option<ExcuseType>, AbsenceDetails>>;
+pub fn absences_by_week_and_excuse_and_all(
+	data: AbsencesByWeekAndExcuse,
+) -> AbsencesByWeekAndExcuseAndAll {
+	data.into_iter()
+		.map(|(weeknum, absences)| {
+			let (mut total_occurrances, mut total_hours) = (0, 0.0);
 
-		for (_, absence) in absences.absences.iter() {
-			total_occurrances += absence.occurrances;
-			total_hours += absence.hours;
-		}
-		let total = AbsenceDetails { occurrances: total_occurrances, hours: total_hours };
-		let with_total = absences.absences.into_iter().map(|(typ, absence)| (Some(typ), absence)).chain(std::iter::once((None, total))).collect::<HashMap<_,_>>();
+			for (_, absence) in absences.absences.iter() {
+				total_occurrances += absence.occurrances;
+				total_hours += absence.hours;
+			}
+			let total = AbsenceDetails {
+				occurrances: total_occurrances,
+				hours: total_hours,
+			};
+			let with_total = absences
+				.absences
+				.into_iter()
+				.map(|(typ, absence)| (Some(typ), absence))
+				.chain(std::iter::once((None, total)))
+				.collect::<HashMap<_, _>>();
 
-		(weeknum, with_total)
-	}).collect::<HashMap<_, _>>()
+			(weeknum, with_total)
+		})
+		.collect::<HashMap<_, _>>()
 }
 
 /// get from crate::by_week::split_by_week_and_excuse
@@ -29,13 +45,15 @@ pub fn line_by_week(
 	today: chrono::DateTime<chrono::Local>,
 ) -> String {
 	let data = absences_by_week_and_excuse_and_all(data);
-	
+
 	let all_excuse_types = data
 		.iter()
 		.flat_map(|(_, a)| a.iter())
 		.map(|(a, _)| a.clone())
 		.collect::<HashSet<_>>();
-	let all_excuse_types = std::iter::once(None).chain(all_excuse_types.into_iter().filter(|typ| typ.is_some())).collect::<Vec<_>>();
+	let all_excuse_types = std::iter::once(None)
+		.chain(all_excuse_types.into_iter().filter(|typ| typ.is_some()))
+		.collect::<Vec<_>>();
 
 	let highest_hours_in_a_week = data
 		.iter()
@@ -57,7 +75,7 @@ pub fn line_by_week(
 	let view_width = 80.0;
 	let view_height = 60.0;
 	let view_box = format!("0 0 {view_width} {view_height}");
-	
+
 	let undescriptive_gray = "rgb(111, 111, 111)";
 	let undescriptive_gray_darker = "rgb(67,67,67)";
 
@@ -80,7 +98,6 @@ pub fn line_by_week(
 
 		let hours_by_week = by_weeks_sorted.iter().map(|(weeknum, absences)| {
 			let hours = absences
-				
 				.get(&excuse_type)
 				.map(|a| a.hours)
 				.unwrap_or_default();
@@ -106,12 +123,12 @@ pub fn line_by_week(
 			.join(" ");
 
 		let fill = "none";
-		let color = match excuse_type { 
+		let color = match excuse_type {
 			Some(excuse_type) => Cow::Owned(hash_to_color(&excuse_type).to_string()), None => undescriptive_gray_darker.into()
-	 };
+		};
 		let width = 0.7;
 		let opacity = 1.0;
-		
+
 		let points = points;
 
 		let polyline = format!(
@@ -177,7 +194,7 @@ pub fn line_by_week(
 			let y = 0.0;
 			let font_size = 4.0;
 			let color = undescriptive_gray;
-			
+
 			let svg_text = format!(
 				"<text x=\"{x}\" y=\"{y}\" font-size=\"{font_size}\" fill=\"{color}\" transform=\"rotate(90 {x} {y})\">{formatted}</text>"
 			);

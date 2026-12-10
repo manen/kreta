@@ -4,8 +4,6 @@ use tokio::sync::Mutex;
 
 use crate::{clients::Clients, full_year::cache::Caches};
 
-pub mod combine;
-
 pub mod clients;
 pub mod full_year;
 pub mod k8;

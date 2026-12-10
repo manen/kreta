@@ -54,8 +54,8 @@ pub fn line_by_week(
 	// --
 
 	// svg
-	let view_width = 100.0;
-	let view_height = 50.0;
+	let view_width = 80.0;
+	let view_height = 60.0;
 	let view_box = format!("0 0 {view_width} {view_height}");
 	
 	let undescriptive_gray = "rgb(111, 111, 111)";
@@ -108,13 +108,14 @@ pub fn line_by_week(
 		let fill = "none";
 		let color = match excuse_type { 
 			Some(excuse_type) => Cow::Owned(hash_to_color(&excuse_type).to_string()), None => undescriptive_gray_darker.into()
-	
 	 };
 		let width = 0.7;
+		let opacity = 1.0;
+		
 		let points = points;
 
 		let polyline = format!(
-			"<polyline fill=\"{fill}\" stroke=\"{color}\" stroke-width=\"{width}\" points=\"{points}\" />"
+			"<polyline fill=\"{fill}\" stroke=\"{color}\" stroke-width=\"{width}\" opacity=\"{opacity}\" points=\"{points}\" />"
 		);
 		polyline
 	});
